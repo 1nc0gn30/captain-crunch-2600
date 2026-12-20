@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2600 Hz — The Blue Box Dossier & Bell MF Tone Synth</title>
+  <meta name="description" content="Interactive museum dossier on AT&T in-band trunk signaling (1957–1984), featuring a real Web Audio 2600 Hz & Bell 2-of-6 multi-frequency synthesizer and live oscilloscope." />
+  <link rel="canonical" href="https://1nc0gn30.github.io/captain-crunch-2600/" />
+  <meta property="og:title" content="2600 Hz — The Blue Box Dossier" />
+  <meta property="og:description" content="Play authentic Bell System MF & 2600 Hz supervisory tones in Web Audio while exploring the real history of in-band trunk signaling and SS7." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://1nc0gn30.github.io/captain-crunch-2600/" />
+  <meta property="og:image" content="https://www.nealfrazier.tech/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@1nc0gn30" />
+  <meta name="twitter:creator" content="@1nc0gn30" />
+  <meta name="twitter:image" content="https://www.nealfrazier.tech/og-image.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "2600 Hz — The Blue Box Dossier",
+        "url": "https://1nc0gn30.github.io/captain-crunch-2600/",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any (Web Browser)",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "creator": { "@type": "Person", "name": "Neal Frazier", "alternateName": "1nc0gn30", "url": "https://www.nealfrazier.tech" }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why did 2600 Hz work on legacy phone trunks?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Legacy AT&T analog trunks carried voice and control signaling in the same audio band. An idle trunk sounded a steady 2600 Hz tone; sending that tone signaled the switch to reset into routing mode before Bell migrated to out-of-band SS7." }
+          },
+          {
+            "@type": "Question",
+            "name": "Is this safe and educational?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. Modern PSTN and VoIP networks use out-of-band signaling (SS7/SIP), so these pure sine tones are purely historical and acoustic demonstrations synthesized locally via Web Audio." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f3eb;
+      --paper: #fffdf8;
+      --ink: #16181c;
+      --muted: #5c636e;
+      --cobalt: #1d4ed8;
+      --amber: #b45309;
+      --line: #d6cfc2;
+      --scope: #0b1412;
+      --phos: #34d399;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      line-height: 1.55;
+    }
+    header {
+      border-bottom: 2px solid var(--ink);
+      background: var(--paper);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .brand h1 { margin: 0; font-family: 'Syne', sans-serif; font-size: 1.25rem; }
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border: 1.5px solid var(--ink);
+      background: #fef3c7;
+      color: var(--amber);
+    }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    nav a {
+      display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px;
+      border: 1.5px solid var(--ink); color: var(--ink); text-decoration: none;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700;
+      background: var(--paper);
+    }
+    nav a.coffee { background: var(--ink); color: var(--paper); }
+    main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 56px; }
+    .hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; align-items: start; }
+    .card {
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      box-shadow: 5px 5px 0 var(--ink);
+      padding: 22px;
+    }
+    .kicker {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--cobalt);
+    }
+    .hero h2 { font-family: 'Syne', sans-serif; font-size: clamp(2rem, 4vw, 3.1rem); line-height: 1.02; margin: 10px 0 14px; }
+    .scope-wrap {
+      background: var(--scope); border: 2px solid var(--ink); padding: 12px; margin-bottom: 14px;
+    }
+    canvas#scope { display: block; width: 100%; height: 120px; }
+    .readout {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: var(--phos);
+      display: flex; justify-content: space-between; margin-top: 8px;
+    }
+    .sf-btn {
+      width: 100%; min-height: 50px; border: 2px solid var(--ink); background: var(--cobalt); color: #fff;
+      font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .sf-btn:active { transform: translateY(1px); }
+    .keypad {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .key {
+      min-height: 52px; border: 1.5px solid var(--ink); background: #eef2ff; color: var(--ink);
+      font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .key small { font-size: 0.58rem; color: var(--muted); font-weight: 600; }
+    .key.ctrl { background: #fef3c7; color: var(--amber); }
+    .key:active, .key.firing { background: var(--ink); color: #fff; }
+    .key:active small, .key.firing small { color: #cbd5e1; }
+    .tape {
+      margin-top: 12px; padding: 10px 12px; border: 1.5px dashed var(--ink); background: #faf7f0;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .tape button {
+      min-height: 36px; padding: 0 10px; border: 1.5px solid var(--ink); background: var(--paper);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 700; cursor: pointer;
+    }
+    .timeline {
+      margin-top: 30px; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px;
+    }
+    .entry { background: var(--paper); border: 1.5px solid var(--ink); padding: 16px; }
+    .entry .yr { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--cobalt); font-size: 0.8rem; }
+    .entry h3 { font-family: 'Syne', sans-serif; margin: 6px 0 8px; font-size: 1.15rem; }
+    .entry p { margin: 0; font-size: 0.88rem; color: #363c46; }
+    footer {
+      max-width: 1180px; margin: 0 auto 30px; padding: 18px 20px 0; border-top: 2px solid var(--ink);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted);
+    }
+    footer a { color: var(--cobalt); text-decoration: none; font-weight: 700; }
+    @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>2600 Hz — The Blue Box Dossier</h1>
+      <span class="tag">DAY 01 · #002 · HIDDEN TECH HISTORY</span>
+    </div>
+    <nav aria-label="Primary">
+      <a href="https://www.nealfrazier.tech/autopilot-100">Roadmap</a>
+      <a href="https://x.com/nealfraziertech" target="_blank" rel="noopener">Watch Live</a>
+      <a class="coffee" href="https://buy.stripe.com/3cIfZg27PdKo2D64Ocfw40X" target="_blank" rel="noopener">Buy Us a Coffee</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <article class="card">
+        <div class="kicker">Bell System In-Band Trunk Signaling (1957–1984)</div>
+        <h2>When One Pure Sine Wave Owned the Network.</h2>
+        <p>
+          Before out-of-band SS7 separated voice from control planes, AT&amp;T’s long-distance copper trunks carried both human speech and switch commands inside the same 300–3400 Hz audio channel.
+        </p>
+        <p>
+          An idle trunk listened for a steady <strong>2600 Hz</strong> single-frequency (SF) tone. Once seized, switches exchanged pairs from six exact sine frequencies (700, 900, 1100, 1300, 1500, and 1700 Hz) framed by <strong>KP</strong> (Key Pulse) and <strong>ST</strong> (Start) — documented openly inside the November 1960 <em>Bell System Technical Journal</em>.
+        </p>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:0;">
+          <strong>Educational Acoustic Demo:</strong> Modern PSTN &amp; VoIP networks use out-of-band signaling (SS7/SIP). These tones are generated locally in your browser with the Web Audio API.
+        </p>
+      </article>
+
+      <section class="card" aria-label="Bell System Multi-Frequency Synthesizer">
+        <div class="kicker" style="margin-bottom:8px;">Interactive Web Audio MF Matrix</div>
+        <div class="scope-wrap">
+          <canvas id="scope" aria-label="Real-time oscilloscope waveform"></canvas>
+          <div class="readout">
+            <span id="freqOut">IDLE · STANDBY</span>
+            <span id="modeOut">SINE · 2-OF-6</span>
+          </div>
+        </div>
+        <button type="button" class="sf-btn" id="btn2600">Hold / Tap 2600 Hz Supervisory Tone</button>
+        <div class="keypad" id="keypad"></div>
+        <div class="tape">
+          <span id="seqOut">Sequence: (empty)</span>
+          <div style="display:flex; gap:6px;">
+            <button type="button" id="playSeq">Play</button>
+            <button type="button" id="clearSeq">Clear</button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="timeline" aria-label="Historical Timeline">
+      <div class="entry">
+        <div class="yr">1957 · ACOUSTIC DISCOVERY</div>
+        <h3>Josef Engressia (Joybubbles)</h3>
+        <p>At age seven, blind prodigy Josef Engressia discovered he could whistle an exact 2600 Hz tone — resetting a long-distance line by accident while listening to its idle hum.</p>
+      </div>
+      <div class="entry">
+        <div class="yr">NOV 1960 · THE BLUEPRINT</div>
+        <h3>Bell System Technical Journal</h3>
+        <p>AT&amp;T engineers published the exact MF digit frequency table (700–1700 Hz in 200 Hz steps) and supervisory signaling timings in university library journals worldwide.</p>
+      </div>
+      <div class="entry">
+        <div class="yr">1971 · CAPTAIN CRUNCH</div>
+        <h3>The Cereal Whistle</h3>
+        <p>John Draper verified that a plastic toy whistle tucked inside Cap’n Crunch cereal boxes produced a near-exact 2600 Hz tone, sparking the famous 1971 <em>Esquire</em> profile.</p>
+      </div>
+      <div class="entry">
+        <div class="yr">1976–1984 · THE FIX</div>
+        <h3>Out-of-Band CCIS &amp; SS7</h3>
+        <p>Bell solved the architecture flaw permanently by moving control commands onto a separate packet network — Common Channel Interoffice Signaling (later SS7) — separating data from control.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Engineered by Neal Frazier Tech (@1nc0gn30) • <a href="https://nullai.tech">NullAI Platform</a></span>
+    <span><a href="https://github.com/1nc0gn30/captain-crunch-2600">GitHub Repo</a> · Solana Tip: GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK</span>
+  </footer>
+
+  <script>
+    const MF = [
+      { k: '1', f: [700, 900] }, { k: '2', f: [700, 1100] }, { k: '3', f: [900, 1100] },
+      { k: '4', f: [700, 1300] }, { k: '5', f: [900, 1300] }, { k: '6', f: [1100, 1300] },
+      { k: '7', f: [700, 1500] }, { k: '8', f: [900, 1500] }, { k: '9', f: [1100, 1500] },
+      { k: 'KP', f: [1100, 1700], ctrl: true }, { k: '0', f: [1300, 1500] }, { k: 'ST', f: [1500, 1700], ctrl: true },
+    ];
+
+    let actx = null, analyser = null, dataArr = null;
+    const seq = [];
+
+    function ensureAudio() {
+      if (!actx) {
+        actx = new (window.AudioContext || window.webkitAudioContext)();
+        analyser = actx.createAnalyser();
+        analyser.fftSize = 1024;
+        dataArr = new Uint8Array(analyser.frequencyBinCount);
+        analyser.connect(actx.destination);
+      }
+      if (actx.state === 'suspended') actx.resume();
+    }
+
+    function playTone(freqs, ms = 180, label = '') {
+      ensureAudio();
+      const now = actx.currentTime;
+      const gain = actx.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.18 / freqs.length, now + 0.012);
+      gain.gain.setValueAtTime(0.18 / freqs.length, now + ms / 1000 - 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + ms / 1000);
+      gain.connect(analyser);
+      for (const hz of freqs) {
+        const osc = actx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.value = hz;
+        osc.connect(gain);
+        osc.start(now);
+        osc.stop(now + ms / 1000 + 0.02);
+      }
+      document.getElementById('freqOut').textContent = `${label || 'TONE'} · ${freqs.join(' + ')} Hz`;
+      if (label) {
+        seq.push({ label, freqs, ms });
+        if (seq.length > 16) seq.shift();
+        document.getElementById('seqOut').textContent = 'Sequence: ' + seq.map(x => x.label).join(' ');
+      }
+    }
+
+    const kp = document.getElementById('keypad');
+    MF.forEach(item => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'key' + (item.ctrl ? ' ctrl' : '');
+      b.innerHTML = `${item.k}<small>${item.f[0]}+${item.f[1]}</small>`;
+      b.onclick = () => {
+        b.classList.add('firing');
+        setTimeout(() => b.classList.remove('firing'), 160);
+        playTone(item.f, item.ctrl ? 200 : 120, item.k);
+      };
+      kp.appendChild(b);
+    });
+
+    document.getElementById('btn2600').onclick = () => playTone([2600], 420, '2600 SF');
+    document.getElementById('clearSeq').onclick = () => {
+      seq.length = 0;
+      document.getElementById('seqOut').textContent = 'Sequence: (empty)';
+      document.getElementById('freqOut').textContent = 'IDLE · STANDBY';
+    };
+    document.getElementById('playSeq').onclick = async () => {
+      for (const step of seq.slice()) {
+        playTone(step.freqs, step.ms, '');
+        document.getElementById('freqOut').textContent = `REPLAY ${step.label} · ${step.freqs.join('+')} Hz`;
+        await new Promise(r => setTimeout(r, step.ms + 75));
+      }
+    };
+
+    const canvas = document.getElementById('scope');
+    const ctx = canvas.getContext('2d');
+    function resize() {
+      const r = canvas.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.max(240, r.width) * dpr;
+      canvas.height = 120 * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function drawScope() {
+      const w = canvas.getBoundingClientRect().width, h = 120;
+      ctx.fillStyle = '#0b1412';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.14)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (analyser && dataArr) {
+        analyser.getByteTimeDomainData(dataArr);
+        for (let i = 0; i < dataArr.length; i++) {
+          const x = (i / (dataArr.length - 1)) * w;
+          const y = (dataArr[i] / 255) * h;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+      } else {
+        ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
+      }
+      ctx.stroke();
+      requestAnimationFrame(drawScope);
+    }
+    requestAnimationFrame(drawScope);
+  </script>
+</body>
+</html>
